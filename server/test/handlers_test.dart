@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:punch_server/punch_server.dart';
+import 'package:punch_server/src/backoff.dart';
 import 'package:punch_server/src/config.dart';
 import 'package:punch_server/src/upstream/fetch.dart';
 import 'package:shelf/shelf.dart';
@@ -50,9 +51,10 @@ const _channelJson = '''
 
 class _FakeFetcher implements Fetcher {
   final Map<String, String> responses;
+  final int status;
   final List<Uri> requested = [];
 
-  _FakeFetcher(this.responses);
+  _FakeFetcher(this.responses, {this.status = 200});
 
   @override
   Future<FetchResponse> get(
@@ -62,7 +64,7 @@ class _FakeFetcher implements Fetcher {
     requested.add(uri);
     for (final entry in responses.entries) {
       if (uri.path.startsWith(entry.key)) {
-        return FetchResponse(200, entry.value);
+        return FetchResponse(status, entry.value);
       }
     }
     return const FetchResponse(404, '{"error":"missing fixture"}');
@@ -168,5 +170,23 @@ void main() {
     final h = createHandler(fetcher: failing, config: const Config());
     final r = await h(Request('GET', Uri.parse('http://localhost/v1/categories')));
     expect(r.statusCode, 502);
+  });
+
+  test('upstream 429 maps to 429 after retries are exhausted', () async {
+    final rateLimited = _FakeFetcher({
+      '/api/v1/categories/top': '{"error":"too many requests"}',
+    }, status: 429);
+    final h = createHandler(
+      fetcher: rateLimited,
+      config: const Config(),
+      backoff: Backoff(
+        maxAttempts: 2,
+        initialDelay: const Duration(milliseconds: 1),
+      ),
+    );
+    final r = await h(Request('GET', Uri.parse('http://localhost/v1/categories')));
+    expect(r.statusCode, 429);
+    final body = await r.readAsString();
+    expect(body, contains('rate limited'));
   });
 }

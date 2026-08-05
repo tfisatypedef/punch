@@ -16,13 +16,14 @@ Handler createHandler({
   required Fetcher fetcher,
   Config? config,
   TtlCache? cache,
+  Backoff? backoff,
 }) {
   final cfg = config ?? const Config();
   final store = cache ?? TtlCache();
   final kick = KickReClient(
     fetcher: fetcher,
     cache: store,
-    backoff: Backoff(),
+    backoff: backoff ?? Backoff(),
     config: cfg,
   );
 
@@ -46,6 +47,7 @@ CurlFetcher curlFetcher(Config config) {
   return CurlFetcher(
     curlPath: config.curlPath,
     userAgent: config.userAgent,
+    maxConcurrent: config.maxConcurrentUpstream,
   );
 }
 

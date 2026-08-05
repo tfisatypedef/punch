@@ -38,7 +38,8 @@ class ChannelDto {
         toIntOrNull(chatroom['id']) ??
         0;
     final rawLivestream = json['livestream'];
-    final isLive = rawLivestream is Map<String, dynamic>;
+    final isLive = rawLivestream is Map<String, dynamic> &&
+        rawLivestream['is_live'] != false;
     final streamer = user['username'] as String? ?? json['slug'] as String? ?? '';
     final slug = json['slug'] as String? ?? '';
     final avatar = user['profile_pic'] as String? ?? '';

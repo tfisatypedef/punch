@@ -6,8 +6,9 @@ import '../app_dimensions.dart';
 class KickSearchBar extends StatelessWidget {
   final TextEditingController? controller;
   final ValueChanged<String>? onChanged;
+  final ValueChanged<String>? onSubmitted;
 
-  const KickSearchBar({super.key, this.controller, this.onChanged});
+  const KickSearchBar({super.key, this.controller, this.onChanged, this.onSubmitted});
 
   @override
   Widget build(BuildContext context) {
@@ -16,6 +17,7 @@ class KickSearchBar extends StatelessWidget {
       child: TextField(
         controller: controller,
         onChanged: onChanged,
+        onSubmitted: onSubmitted,
         style: const TextStyle(color: Neon.textBase),
         decoration: const InputDecoration(
           hintText: 'Search channels and categories',

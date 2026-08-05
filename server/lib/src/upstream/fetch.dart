@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:convert';
 import 'dart:io';
 
 /// Result of an upstream HTTP fetch.
@@ -10,9 +9,6 @@ class FetchResponse {
   const FetchResponse(this.status, this.body);
 
   bool get ok => status >= 200 && status < 300;
-
-  Map<String, dynamic> get jsonBody =>
-      jsonDecode(body) as Map<String, dynamic>;
 }
 
 /// HTTP client abstraction for upstream Kick calls. Isolated in one module so

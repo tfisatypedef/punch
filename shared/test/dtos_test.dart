@@ -174,6 +174,26 @@ void main() {
       expect(dto.livestream, isNull);
     });
 
+    test('treats a livestream marked is_live:false as offline', () {
+      final dto = ChannelDto.fromJson({
+        'id': 668,
+        'slug': 'xqc',
+        'is_banned': false,
+        'verified': false,
+        'followers_count': 100,
+        'playback_url': 'https://stale.m3u8?token=old',
+        'user': {'username': 'xQc'},
+        'livestream': {
+          'id': 1,
+          'session_title': 'stale',
+          'viewer_count': 0,
+          'is_live': false,
+        },
+      });
+      expect(dto.isLive, isFalse);
+      expect(dto.livestream, isNull);
+    });
+
     test('tolerates string-typed numbers from the v2 API', () {
       final dto = ChannelDto.fromJson({
         'id': '1772249',
